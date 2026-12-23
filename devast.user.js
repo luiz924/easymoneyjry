@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Devast
 // @namespace    luiz924
-// @version      6.1.0
+// @version      6.2.0
 // @match        https://devast.io/*
 // @run-at       document-start
 // @grant        none
@@ -74,8 +74,13 @@
   fetch(location.href, { cache: "no-store" })
     .then(function (r) { return r.text(); })
     .then(function (html) {
-      var RE = /<script\b[^>]*\bsrc\s*=\s*["'][^"']*\/js\/[A-Za-z0-9]{20}\.js[^"']*["'][^>]*>\s*<\/script>/i;
-      document.write(RE.test(html) ? html.replace(RE, "") : html);
+      var RE = /<script\b[^>]*\bsrc\s*=\s*["'][^"']*\/js\/[A-Za-z0-9]{16,}\.js[^"']*["'][^>]*>\s*<\/script>/i;
+      if (RE.test(html)) {
+        document.write(html.replace(RE, ""));
+      } else {
+        document.write(html);
+        overlay("script do jogo nao reconhecido");
+      }
       var t = 0;
       (function wait() {
         if (document.body || ++t > 80) load();
