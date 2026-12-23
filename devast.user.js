@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Devast
 // @namespace    luiz924
-// @version      6.0.0
+// @version      6.1.0
 // @match        https://devast.io/*
 // @run-at       document-start
 // @grant        none
@@ -11,7 +11,8 @@
 // ==/UserScript==
 
 (function () {
-  var PACK = "https://cdn.jsdelivr.net/gh/luiz924/easymoneyjry@main/client.json?v=" + Date.now();
+  var REPO = "luiz924/easymoneyjry";
+  var BRANCH = "main";
 
   function overlay(m) {
     var d = document.createElement("div");
@@ -20,17 +21,52 @@
     (document.body || document.documentElement).appendChild(d);
   }
 
+  function injectPack(f) {
+    var s = document.createElement("script");
+    s.textContent = f;
+    (document.head || document.documentElement).appendChild(s);
+  }
+
+  function fromPack(txt) {
+    var p = JSON.parse(txt);
+    var f = p && p.data && p.data[0] && p.data[0].rules && p.data[0].rules[0] && p.data[0].rules[0].file;
+    if (!f) throw new Error("pack sem cliente");
+    injectPack(f);
+  }
+
+  function get(url) {
+    return fetch(url, { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.text();
+    });
+  }
+
+  function viaApi() {
+    return get("https://api.github.com/repos/" + REPO + "/contents/?ref=" + BRANCH + "&t=" + Date.now())
+      .then(function (txt) {
+        var list = JSON.parse(txt).filter(function (e) {
+          return e.type === "file" && /\.json$/i.test(e.name) && e.size > 2000;
+        }).sort(function (a, b) { return b.size - a.size; });
+        if (!list.length) throw new Error("nenhum pack no repo");
+        return get(list[0].download_url + "?t=" + Date.now());
+      });
+  }
+
+  function viaNames() {
+    var names = ["modded5_By_mast1er_0.35.3117_Full.json", "client.json", "pack.json", "modded5.json"];
+    var i = 0;
+    function next() {
+      if (i >= names.length) throw new Error("pack nao encontrado");
+      var u = "https://raw.githubusercontent.com/" + REPO + "/" + BRANCH + "/" + names[i++] + "?t=" + Date.now();
+      return get(u).then(function (t) { if (t.length < 2000) throw new Error("vazio"); return t; }).catch(next);
+    }
+    return next();
+  }
+
   function load() {
-    fetch(PACK, { cache: "no-store" })
-      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-      .then(function (p) {
-        var f = p && p.data && p.data[0] && p.data[0].rules && p.data[0].rules[0] && p.data[0].rules[0].file;
-        if (!f) throw new Error("client vazio");
-        var s = document.createElement("script");
-        s.textContent = f;
-        (document.head || document.documentElement).appendChild(s);
-      })
-      .catch(function (e) { overlay("falhou: " + e.message); });
+    viaApi().catch(viaNames).then(fromPack).catch(function (e) {
+      overlay("falhou: " + ((e && e.message) || e));
+    });
   }
 
   window.stop();
