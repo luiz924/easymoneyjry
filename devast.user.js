@@ -1,14 +1,13 @@
 // ==UserScript==
 // @name         Devast
 // @namespace    luiz924
-// @version      4.1.0
+// @version      5.0.0
 // @match        https://devast.io/*
 // @run-at       document-start
 // @grant        none
 // @noframes
 // @updateURL    https://raw.githubusercontent.com/luiz924/easymoneyjry/main/devast.user.js
 // @downloadURL  https://raw.githubusercontent.com/luiz924/easymoneyjry/main/devast.user.js
-// @webRequest   [{"selector":{"url":"*://api.adinplay.com/*","types":["script"]},"action":"cancel"},{"selector":{"url":"*://imasdk.googleapis.com/*","types":["script"]},"action":"cancel"},{"selector":{"url":"*://go.affec.tv/*"},"action":"cancel"},{"selector":{"url":"*://hb.vntsm.com/*"},"action":"cancel"},{"selector":{"url":"*://exapush.com/*"},"action":"cancel"},{"selector":{"url":"*://d-code.liiadm.com/*"},"action":"cancel"}]
 // ==/UserScript==
 
 var d = document.createElement("div");
