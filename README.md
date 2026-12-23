@@ -1,1 +1,2 @@
 # easymoneyjry
+for devast.io 
