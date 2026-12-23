@@ -1,11 +1,12 @@
 // ==UserScript==
 // @name         Devast
 // @namespace    luiz924
-// @version      6.2.0
+// @version      6.3.0
 // @match        https://devast.io/*
 // @run-at       document-start
 // @grant        none
 // @noframes
+// @webRequest   [{"selector":{"url":"*://devast.io/js/*","types":["script"]},"action":"cancel"}]
 // @updateURL    https://raw.githubusercontent.com/luiz924/easymoneyjry/main/devast.user.js
 // @downloadURL  https://raw.githubusercontent.com/luiz924/easymoneyjry/main/devast.user.js
 // ==/UserScript==
@@ -69,18 +70,22 @@
     });
   }
 
+  function strip(html) {
+    return html.replace(/<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>\s*<\/script>/gi, function (tag, url) {
+      if (!/\/js\//.test(url)) return tag;
+      if (!/^\/|devast\.io/.test(url)) return tag;
+      return "";
+    });
+  }
+
   window.stop();
 
   fetch(location.href, { cache: "no-store" })
     .then(function (r) { return r.text(); })
     .then(function (html) {
-      var RE = /<script\b[^>]*\bsrc\s*=\s*["'][^"']*\/js\/[A-Za-z0-9]{16,}\.js[^"']*["'][^>]*>\s*<\/script>/i;
-      if (RE.test(html)) {
-        document.write(html.replace(RE, ""));
-      } else {
-        document.write(html);
-        overlay("script do jogo nao reconhecido");
-      }
+      var clean = strip(html);
+      document.write(clean);
+      if (clean === html) overlay("tag do jogo nao removida (bloqueio webRequest deve cobrir)");
       var t = 0;
       (function wait() {
         if (document.body || ++t > 80) load();
